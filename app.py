@@ -7,12 +7,13 @@ import os
 
 app = Flask(__name__)
 
-# Configure the Gemini API with your API key
-genai.configure(api_key="AIzaSyAFzVK4fpeQgILVWHeWt2a08fpRfvFF0fI")  # Replace with your actual Gemini API key
+gemini_api_key = os.environ.get("GEMINI_API_KEY")
+if gemini_api_key:
+    genai.configure(api_key=gemini_api_key)
 translator = Translator()
 
 # Define the model
-model = genai.GenerativeModel(model_name='gemini-pro')  # Assuming 'gemini-pro' is the model you want
+model = genai.GenerativeModel(model_name='gemini-pro') if gemini_api_key else None
 
 # Function to generate questions from text using Gemini
 def generate_title_and_questions(text):
@@ -111,6 +112,9 @@ def sQs():
 
 @app.route('/generate', methods=['POST'])
 def generate():
+    if model is None:
+        return jsonify({"error": "AI features are not configured."}), 503
+
     user_text = request.form.get('user_text')
 
     # Calculate the number of words
